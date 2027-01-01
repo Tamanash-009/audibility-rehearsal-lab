@@ -1,0 +1,1 @@
+{"name":"audibility-rehearsal-lab","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test tests/model.test.mjs","dev":"python -m http.server 4178","build":"node build.mjs","test:browser":"python tests/browser.py"}}

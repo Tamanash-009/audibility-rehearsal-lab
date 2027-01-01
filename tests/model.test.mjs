@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {demo,parseCSV,csv,validate,groupSplit,fit,predict,evaluate,trainAndEvaluate,FEATURES,sigmoid} from '../model.mjs';
+const data=demo();
+test('deterministic synthetic demo with 144 unique readings',()=>{assert.equal(data.length,144);assert.deepEqual(data,demo());assert.equal(new Set(data.map(r=>r.session+'/'+r.zone)).size,144)});
+test('CSV round trip and CRLF',()=>assert.deepEqual(parseCSV('\uFEFF'+csv(data).replaceAll('\n','\r\n')),data));
+test('reject invalid CSV header, duplicate, empty, oversized',()=>{assert.throws(()=>parseCSV('wrong'));assert.throws(()=>parseCSV(csv([data[0],data[0]])));assert.throws(()=>parseCSV(csv([])));assert.throws(()=>parseCSV('x'.repeat(2000001)))});
+test('reject empty, nonfinite, invalid code, continuous obstruction',()=>{for(const r of [{...data[0],level_dbfs:''},{...data[0],noise_dbfs:'Infinity'},{...data[0],zone:'<img>'},{...data[0],obstruction:.5},{...data[0],retest:2}])assert.throws(()=>validate(r))});
+test('group split has no session overlap, stable to reversed input',()=>{const a=groupSplit(data),b=groupSplit([...data].reverse());assert.equal(a.train.length,108);assert.equal(a.test.length,36);assert.deepEqual(a.testSessions,b.testSessions);assert.equal(a.trainSessions.filter(x=>a.testSessions.includes(x)).length,0)});
+test('insufficient rows/sessions or training label diversity rejected',()=>{assert.throws(()=>groupSplit(data.slice(0,4)));assert.throws(()=>groupSplit(data.map(r=>({...r,retest:1}))))});
+test('model learns finite nonzero weights and normalizes training only',()=>{const {train,model}=trainAndEvaluate(data);assert.equal(model.w.length,7);assert(model.w.slice(1).some(v=>Math.abs(v)>.01));assert(model.w.every(Number.isFinite));assert.equal(model.means[0],train.reduce((s,r)=>s+r.distance_m,0)/train.length)});
+test('changing holdout verdicts cannot change fitted weights',()=>{const a=trainAndEvaluate(data);const changed=data.map(r=>a.testSessions.includes(r.session)?{...r,retest:1-r.retest}:r);assert.deepEqual(trainAndEvaluate(changed).model.w,a.model.w)});
+test('reversing training labels changes learned direction',()=>{const {train}=groupSplit(data);const m=fit(train),rev=fit(train.map(r=>({...r,retest:1-r.retest})));assert(m.w[1]*rev.w[1]<0);assert(Math.abs(predict(m,train[4]).prob+predict(rev,train[4]).prob-1)<1e-9)});
+test('prediction factors reproduce score, flag outside range',()=>{const m=trainAndEvaluate(data).model;const p=predict(m,{...data[0],distance_m:100});assert(p.outside);assert.equal(p.terms.length,FEATURES.length);assert(Math.abs(p.prob-sigmoid(m.w[0]+p.terms.reduce((s,t)=>s+t.value,0)))<1e-9)});
+test('metrics/confusion and prevalence baseline correct',()=>{const e=evaluate([.9,.1,.8,.3],[1,0,0,1]);assert.deepEqual([e.tp,e.tn,e.fp,e.fn],[1,1,1,1]);assert.equal(e.accuracy,.5);assert.equal(e.recall,.5);assert.equal(evaluate([.2],[0]).recall,null);const r=trainAndEvaluate(data);assert.equal(r.baseline.brier,.25)});
+test('synthetic holdout result reproducible, no real-world claim',()=>{const r=trainAndEvaluate(data);assert.equal(r.metrics.n,36);assert.equal(r.metrics.accuracy,26/36);assert(r.metrics.brier<r.baseline.brier)});
