@@ -2,7 +2,7 @@
 
 A local-first machine learning workbench for campus event coordinators who have to decide which audience zones need a repeat speech soundcheck. This is **not** an acoustic safety tool, calibrated sound-level meter, official STI measure, hearing assessment, or accessibility certification. Every zone still needs a real human check.
 
-**Release:** Tested public source release; live deployment verification pending.
+**Release:** Tested public source release. **[Open the live demo](https://audibility-rehearsal-lab.vercel.app/).**
 
 ![Desktop preview](docs/desktop.png)
 ![Mobile preview](docs/mobile.png)
