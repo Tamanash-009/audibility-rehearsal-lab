@@ -74,10 +74,10 @@ Browser UI → strict CSV and form validation → session-group split → traini
 - sw.js, manifest and icons: offline app shell and install metadata
 - tests/: deterministic Node and actual Playwright Chromium checks
 - docs/: screenshots, architecture, verification record
-- vercel.json: static release configuration, pending authorized publication
+- vercel.json: static production release configuration
 
 ## Verification record
 
-12 deterministic model/unit checks and 35 actual Chromium browser checks passed, including CSV import/export, grouped split evidence, current-input inference, feedback invalidation, out-of-range warning, local persistence, offline reload and training, mobile viewport, onboarding, install icons, no page errors or off-origin requests. Production static build passed. Browser test evidence is in docs/browser-checks.json. Actual room validation, physical-device PWA installation, non-Chromium browsers, and publication have not been verified.
+12 deterministic model/unit checks and 35 actual Chromium browser checks passed, including CSV import/export, grouped split evidence, current-input inference, feedback invalidation, out-of-range warning, local persistence, offline reload and training, mobile viewport, onboarding, install icons, no page errors or off-origin requests. Production static build passed. Browser test evidence is in docs/browser-checks.json. Actual room validation, physical-device PWA installation, and non-Chromium browsers have not been independently verified. Public production deployment and the synthetic inference workflow were verified on January 1, 2027.
 
 Additional previews: [prediction](docs/prediction.png), [first run](docs/onboarding.png).
